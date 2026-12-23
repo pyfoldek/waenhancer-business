@@ -40,8 +40,8 @@ android {
         minSdk = 28
         //noinspection OldTargetApi
         targetSdk = 34
-        versionCode = 171
-        versionName = "1.7.1 ($gitHash)"
+        versionCode = 172
+        versionName = "1.7.1-yolo1 ($gitHash)"
         multiDexEnabled = true
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -197,6 +197,7 @@ dependencies {
     implementation(libs.rikkax.appcompat)
     implementation(libs.rikkax.core)
     implementation(libs.material)
+    implementation(libs.androidx.dynamicanimation)
     implementation(libs.rikkax.material)
     implementation(libs.rikkax.material.preference)
     implementation(libs.rikkax.widget.borderview)

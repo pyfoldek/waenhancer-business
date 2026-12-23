@@ -536,10 +536,9 @@ class HomeFragment : BaseFragment() {
                         return@use
                     }
 
-                    val parts = tagName.split("-")
-                    val hash = if (parts.size > 1) parts[1].trim() else ""
-                    val isNewVersion = hash.isNotEmpty() && !BuildConfig.VERSION_NAME.lowercase()
-                        .contains(hash.lowercase().trim())
+                    // This build has commits of its own, so only the version numbers can be compared.
+                    fun number(version: String) = version.substringBefore('-').substringBefore(' ')
+                    val isNewVersion = number(tagName) != number(BuildConfig.VERSION_NAME)
 
                     updateCardState(
                         success = true,

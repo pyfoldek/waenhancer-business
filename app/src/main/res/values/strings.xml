@@ -32,6 +32,8 @@
     <string name="statusdowload_sum">Shows two buttons to share and download status</string>
     <string name="videoquality">HD Quality Videos</string>
     <string name="videoquality_sum">Send videos in HD quality, by default</string>
+    <string name="yologram_style">Yologram style</string>
+    <string name="yologram_style_sum">Material 3 colors, big round chats, bubbles and panels, springy animations. Your own colors below take precedence</string>
     <string name="colors_customization">Customize your colors</string>
     <string name="colors_customization_sum">Change all colors in your WhatsApp (Working only in Dark Theme)</string>
     <string name="changecolor_mode">Color source</string>

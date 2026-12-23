@@ -37,6 +37,7 @@ import com.wmods.wppenhacer.xposed.core.devkit.Unobfuscator
 import com.wmods.wppenhacer.xposed.utils.DesignUtils
 import com.wmods.wppenhacer.xposed.utils.ReflectionUtils
 import com.wmods.wppenhacer.xposed.utils.Utils
+import com.wmods.wppenhacer.xposed.utils.YologramPalette
 import java.lang.ref.WeakReference
 import java.util.Collections
 import java.util.Properties
@@ -168,10 +169,10 @@ class CustomThemeV2(loader: ClassLoader, preferences: SharedPreferences) :
     override fun doHook() {
         properties = Utils.getProperties(xprefs, "custom_css", "custom_filters")
         hookTheme()
-        if (DesignUtils.shouldUseMonetColors(xprefs)) {
+        if (DesignUtils.shouldUseMonetColors(xprefs) || DesignUtils.yologramPalette() != null) {
             hookChatInfoTheme()
             runCatching { hookDefaultChatWallpaper() }.onFailure {
-                log("Default Monet wallpaper unavailable: $it")
+                log("Default wallpaper tint unavailable: $it")
             }
         }
         hookThemeSchemes()
@@ -208,7 +209,8 @@ class CustomThemeV2(loader: ClassLoader, preferences: SharedPreferences) :
     }
 
     private fun isCustomColorsEnabled(): Boolean =
-        xprefs.getBoolean("changecolor", false) ||
+        DesignUtils.yologramPalette() != null ||
+                xprefs.getBoolean("changecolor", false) ||
                 properties?.getProperty("change_colors") == "true"
 
     private fun loadAndApplyColorsWallpaper() {
@@ -412,10 +414,12 @@ class CustomThemeV2(loader: ClassLoader, preferences: SharedPreferences) :
                 val drawable = result as? Drawable ?: return@after
                 runCatching {
                     val nightMode = DesignUtils.isNightMode()
-                    val surface = resolveMonetColor(
+                    val yologram = DesignUtils.yologramPalette()
+                    val surface = yologram?.surface ?: resolveMonetColor(
                         if (nightMode) "system_neutral1_900" else "system_neutral1_10"
                     )
-                    val accent = resolveMonetColor(
+                    // Yologram's chats lie on a plain surface, so its pattern melts into the backdrop.
+                    val accent = yologram?.surface ?: resolveMonetColor(
                         if (nightMode) "system_accent1_300" else "system_accent1_600"
                     )
                     if (surface == 0 || accent == 0) return@after
@@ -435,7 +439,7 @@ class CustomThemeV2(loader: ClassLoader, preferences: SharedPreferences) :
                 }.onFailure {
                     if (!reportedFailure) {
                         reportedFailure = true
-                        log("Default Monet wallpaper tint failed: $it")
+                        log("Default wallpaper tint failed: $it")
                     }
                 }
             }
@@ -482,6 +486,11 @@ class CustomThemeV2(loader: ClassLoader, preferences: SharedPreferences) :
         processedResources.clear()
         conversationBackgroundColors = emptyMap()
         IColors.initColors()
+        DesignUtils.yologramPalette()?.let {
+            applyYologramPalette(it)
+            colorsReady = true
+            return
+        }
 
         var primaryColorInt = xprefs.getInt("primary_color", 0)
         var textColorInt = xprefs.getInt("text_color", 0)
@@ -574,6 +583,25 @@ class CustomThemeV2(loader: ClassLoader, preferences: SharedPreferences) :
             IColors.backgroundColors["ffffff"] = "ffffff"
         }
         colorsReady = true
+    }
+
+    private fun applyYologramPalette(palette: YologramPalette) {
+        IColors.primaryColors.clear()
+        IColors.textColors.clear()
+        IColors.backgroundColors.clear()
+        fun put(target: HashMap<String, String>, colors: Map<Int, Int>) {
+            for ((stock, role) in colors) {
+                val from = IColors.toString(stock)
+                val to = IColors.toString(role)
+                target[from] = to
+                // The same colour with another alpha is looked up by its RGB alone.
+                target[from.substring(3)] = to.substring(3)
+            }
+        }
+        put(IColors.backgroundColors, palette.backgrounds)
+        put(IColors.colors, palette.foregrounds)
+        IColors.colors.putAll(IColors.backgroundColors)
+        conversationBackgroundColors = palette.conversationBackgrounds
     }
 
     @SuppressLint("DiscouragedApi")

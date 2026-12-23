@@ -15,6 +15,7 @@ import com.wmods.wppenhacer.xposed.features.customization.HideTabs
 import com.wmods.wppenhacer.xposed.features.customization.IGStatus
 import com.wmods.wppenhacer.xposed.features.customization.SeparateGroup
 import com.wmods.wppenhacer.xposed.features.customization.ShowOnline
+import com.wmods.wppenhacer.xposed.features.customization.YologramStyle
 import com.wmods.wppenhacer.xposed.features.general.AboutContactPicker
 import com.wmods.wppenhacer.xposed.features.general.AntiRevoke
 import com.wmods.wppenhacer.xposed.features.general.CallType
@@ -91,6 +92,7 @@ internal object FeatureRegistry {
         CustomView::class.java,
         SeenTick::class.java,
         BubbleColors::class.java,
+        YologramStyle::class.java,
         CallPrivacy::class.java,
         ActivityController::class.java,
         CustomThemeV2::class.java,

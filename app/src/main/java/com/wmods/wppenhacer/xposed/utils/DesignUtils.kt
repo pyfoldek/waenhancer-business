@@ -24,6 +24,9 @@ object DesignUtils {
 
     private var mPrefs: SharedPreferences? = null
 
+    @Volatile
+    private var yologramColors = false
+
     @SuppressLint("UseCompatLoadingForDrawables")
     @JvmStatic
     fun getDrawable(id: Int): Drawable {
@@ -144,6 +147,7 @@ object DesignUtils {
 
     @JvmStatic
     fun getPrimaryTextColor(): Int {
+        yologramPalette()?.let { return it.onSurface }
         var textColor = mPrefs?.getInt("text_color", 0) ?: 0
         if (shouldUseMonetColors()) {
             val monetTextColor =
@@ -160,6 +164,7 @@ object DesignUtils {
 
     @JvmStatic
     fun getUnSeenColor(): Int {
+        yologramPalette()?.let { return it.primary }
         var primaryColor = mPrefs?.getInt("primary_color", 0) ?: 0
         if (shouldUseMonetColors()) {
             val monetPrimaryColor =
@@ -176,6 +181,7 @@ object DesignUtils {
 
     @JvmStatic
     fun getPrimarySurfaceColor(): Int {
+        yologramPalette()?.let { return it.surface }
         var backgroundColor = mPrefs?.getInt("background_color", 0) ?: 0
         if (shouldUseMonetColors()) {
             val monetBackgroundColor =
@@ -223,6 +229,8 @@ object DesignUtils {
     @JvmStatic
     fun setPrefs(prefs: SharedPreferences) {
         mPrefs = prefs
+        yologramColors = isYologramStyle(prefs) && !prefs.getBoolean("changecolor", false) &&
+                Utils.getProperties(prefs, "custom_css", "custom_filters").getProperty("change_colors") != "true"
     }
 
     @JvmStatic
@@ -258,6 +266,13 @@ object DesignUtils {
         }
         return "0"
     }
+
+    /** The Yologram look: shapes, sizes and springs. */
+    fun isYologramStyle(prefs: SharedPreferences): Boolean = prefs.getBoolean("yologram_style", true)
+
+    /** The palette of Yologram, unless the user has picked colours of their own. */
+    fun yologramPalette(): YologramPalette? =
+        if (yologramColors) YologramPalette.of(isNightMode()) else null
 
     fun shouldUseMonetColors(prefs: SharedPreferences? = mPrefs): Boolean {
         if (prefs == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {

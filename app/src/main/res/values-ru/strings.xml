@@ -30,6 +30,8 @@
     <string name="statusdowload_sum">Показать две кнопки для обмена и загрузки статуса</string>
     <string name="videoquality">Отправляйте видео в HD качестве</string>
     <string name="videoquality_sum">Отправляйте видео в HD-качестве по умолчанию</string>
+    <string name="yologram_style">Стиль Yologram</string>
+    <string name="yologram_style_sum">Цвета Material 3, крупные скруглённые чаты, пузыри и панели, пружинистые анимации. Ваши цвета из пункта ниже важнее</string>
     <string name="colors_customization">Настройка ваших цветов</string>
     <string name="colors_customization_sum">Изменить все цвета в WhatsApp (работает только в темной теме)</string>
     <string name="changecolor_mode">Фоновый цвет</string>

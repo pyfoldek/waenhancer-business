@@ -82,7 +82,7 @@ internal object ChatInfoTheme {
 
     fun cardContentColor(view: View): Int? {
         if (!isChatInfoView(view)) return null
-        return style()?.surface?.defaultColor
+        return DesignUtils.yologramPalette()?.surfaceContainer ?: style()?.surface?.defaultColor
     }
 
     fun replaceSurfaceColor(color: Int): Int {
@@ -93,7 +93,9 @@ internal object ChatInfoTheme {
     private fun style(): Style? {
         val nightMode = DesignUtils.isNightMode()
         return styles[nightMode] ?: run {
-            val palette = ChatInfoPalette.resolve(nightMode) { name ->
+            val palette = DesignUtils.yologramPalette()?.let {
+                ChatInfoPalette(it.surface, it.primary, it.onPrimary, it.outline, it.surfaceHighest)
+            } ?: ChatInfoPalette.resolve(nightMode) { name ->
                 val color = DesignUtils.checkSystemColor(name)
                 if (DesignUtils.isValidColor(color)) color.toColorInt() else 0
             } ?: return null
