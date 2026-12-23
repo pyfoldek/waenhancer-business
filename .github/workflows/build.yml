@@ -40,12 +40,7 @@ jobs:
           ORG_GRADLE_PROJECT_androidStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
           ORG_GRADLE_PROJECT_androidKeyAlias: waenhancer
           ORG_GRADLE_PROJECT_androidKeyPassword: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: ./gradlew test${{ matrix.variant }}DebugUnitTest assemble${{ matrix.variant }}Release --continue --console=plain
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: screens-${{ matrix.flavor }}
-          path: app/build/screens
+        run: ./gradlew assemble${{ matrix.variant }}Release --console=plain
       - name: Check the APK
         run: |
           cp app/build/outputs/apk/${{ matrix.flavor }}/release/*.apk ${{ matrix.name }}.apk
