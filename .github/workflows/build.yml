@@ -34,7 +34,7 @@ jobs:
           ORG_GRADLE_PROJECT_androidStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
           ORG_GRADLE_PROJECT_androidKeyAlias: waenhancer
           ORG_GRADLE_PROJECT_androidKeyPassword: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: ./gradlew testBusinessReleaseUnitTest assembleBusinessRelease --console=plain
+        run: ./gradlew testBusinessDebugUnitTest assembleBusinessRelease --continue --console=plain
       - name: Check the APK
         run: |
           cp app/build/outputs/apk/business/release/*.apk WaEnhancer-Business.apk
