@@ -40,8 +40,8 @@ android {
         minSdk = 28
         //noinspection OldTargetApi
         targetSdk = 34
-        versionCode = 173
-        versionName = "1.7.1-yolo2 ($gitHash)"
+        versionCode = 174
+        versionName = "1.7.1-yolo3 ($gitHash)"
         multiDexEnabled = true
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -172,6 +172,7 @@ kotlin {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16")
     implementation(libs.colorpicker)
     implementation(libs.dexkit)
     implementation(libs.flatbuffers)

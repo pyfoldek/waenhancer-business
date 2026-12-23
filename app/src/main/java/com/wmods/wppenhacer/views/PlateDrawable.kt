@@ -15,7 +15,7 @@ import android.graphics.drawable.DrawableWrapper
  */
 class PlateDrawable(
     stock: Drawable?,
-    color: Int,
+    private val color: () -> Int,
     private val keepStock: Boolean,
     private val shape: Shape
 ) : DrawableWrapper(stock) {
@@ -25,12 +25,13 @@ class PlateDrawable(
         fun measure(bounds: Rect, out: RectF): Float
     }
 
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
     private val rounded = Rect()
 
     override fun draw(canvas: Canvas) {
         val radius = shape.measure(bounds, rect)
+        paint.color = color()
         canvas.drawRoundRect(rect, radius, radius, paint)
         if (keepStock) super.draw(canvas)
     }

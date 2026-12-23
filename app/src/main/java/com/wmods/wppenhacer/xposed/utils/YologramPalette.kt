@@ -32,6 +32,7 @@ class YologramPalette private constructor(val night: Boolean) {
     val primaryContainer = accentTone(90, 30)
     val onPrimaryContainer = accentTone(10, 90)
     val secondaryContainer = softTone(90, 30)
+    val onSecondaryContainer = softTone(10, 90)
     val surface = neutralTone(98, 6)
     val surfaceContainer = neutralTone(94, 12)
     val surfaceHigh = neutralTone(92, 17)
@@ -66,7 +67,9 @@ class YologramPalette private constructor(val night: Boolean) {
     /** Accents and texts. */
     val foregrounds: Map<Int, Int> = roles(
         primary to intArrayOf(
-            0x00a884, 0x06cf9c, 0x1da457, 0x21c063, 0x1daa61, 0x25d366, 0x1b864b, 0x1b8755, 0x008069, 0x128c7e
+            0x00a884, 0x06cf9c, 0x1da457, 0x21c063, 0x1daa61, 0x25d366, 0x1b864b, 0x1b8755, 0x008069, 0x128c7e,
+            // read ticks and links
+            0x53bdeb, 0x34b7f1, 0x5eb9f0, 0x68c8f5, 0x027eb5, 0x009de2
         ),
         primaryContainer to if (night) intArrayOf(0x103529, 0x144d37, 0x005c4b, 0x15603e)
         else intArrayOf(0xd9fdd3, 0xd8fdd2),
