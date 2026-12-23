@@ -150,7 +150,10 @@ class YologramStyle(loader: ClassLoader, preferences: SharedPreferences) : Featu
                 if (stock == null) null
                 else PlateDrawable(stock, palette.primary, false, pill(view))
             }
-            for (name in arrayOf("voice_note_btn", "send")) attach(name) { tint(it, palette.onPrimary) }
+            for (name in arrayOf("voice_note_btn", "send")) attach(name) { view ->
+                // Without the circle behind it the dark icon would be lost on a dark panel.
+                view.post { tint(view, if (liesOnPlate(view)) palette.onPrimary else palette.primary) }
+            }
             for (name in arrayOf("emoji_picker_btn", "input_attach_button", "camera_btn")) attach(name) {
                 tint(it, palette.onSurfaceVariant)
             }
@@ -255,19 +258,14 @@ class YologramStyle(loader: ClassLoader, preferences: SharedPreferences) : Featu
         (view as? ImageView)?.imageTintList = ColorStateList.valueOf(color)
     }
 
-    private fun isInMessageList(view: View): Boolean =
-        generateSequence(view.parent) { it.parent }.take(10).any { it is AbsListView }
+    private fun parents(view: View) = generateSequence(view.parent) { it.parent }
 
-    private fun isToolbarButton(view: View): Boolean {
-        if (toolbarId <= 0) return false
-        var parent = view.parent
-        for (level in 0 until 4) {
-            val group = parent as? View ?: return false
-            if (group.id == toolbarId) return true
-            parent = group.parent
-        }
-        return false
-    }
+    private fun isInMessageList(view: View) = parents(view).take(10).any { it is AbsListView }
+
+    private fun liesOnPlate(view: View) = parents(view).take(3).any { (it as? View)?.background is PlateDrawable }
+
+    private fun isToolbarButton(view: View) =
+        toolbarId > 0 && parents(view).take(4).any { (it as? View)?.id == toolbarId }
 
     // Backgrounds: WhatsApp sets them again whenever it binds a row or moves the focus.
 
