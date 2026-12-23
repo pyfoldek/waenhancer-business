@@ -34,6 +34,7 @@ class UpdateChecker(private val mActivity: Activity) : Runnable {
                 .url(LATEST_RELEASE_API)
                 .build()
 
+            val version: String
             val hash: String
             val changelog: String
             val publishedAt: String
@@ -47,6 +48,7 @@ class UpdateChecker(private val mActivity: Activity) : Runnable {
 
                 if (tagName.isBlank()) return
 
+                version = tagName.substringBefore('-').trim()
                 hash = tagName.split("-")[1].trim()
                 changelog = release.optString("body", "No changelog available.").trim()
                 publishedAt = release.optString("published_at", "")
@@ -61,8 +63,8 @@ class UpdateChecker(private val mActivity: Activity) : Runnable {
                 return
             }
 
-            val isNewVersion =
-                !packageInfo.versionName!!.lowercase().contains(hash.lowercase().trim())
+            // This build has commits of its own, so only the version numbers can be compared.
+            val isNewVersion = version != packageInfo.versionName!!.substringBefore('-').substringBefore(' ')
             val isIgnored = WppCore.getPrivString("ignored_version", "") == hash
 
             if (isNewVersion && !isIgnored) {

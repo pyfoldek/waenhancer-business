@@ -12,6 +12,12 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { flavor: whatsapp, variant: Whatsapp, name: WaEnhancer-WhatsApp }
+          - { flavor: business, variant: Business, name: WaEnhancer-Business }
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -34,16 +40,17 @@ jobs:
           ORG_GRADLE_PROJECT_androidStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
           ORG_GRADLE_PROJECT_androidKeyAlias: waenhancer
           ORG_GRADLE_PROJECT_androidKeyPassword: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: ./gradlew testBusinessDebugUnitTest assembleBusinessRelease --continue --console=plain
+        run: ./gradlew test${{ matrix.variant }}DebugUnitTest assemble${{ matrix.variant }}Release --continue --console=plain
       - name: Check the APK
         run: |
-          cp app/build/outputs/apk/business/release/*.apk WaEnhancer-Business.apk
+          cp app/build/outputs/apk/${{ matrix.flavor }}/release/*.apk ${{ matrix.name }}.apk
           TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          "$TOOLS/apksigner" verify --print-certs WaEnhancer-Business.apk
-          "$TOOLS/aapt2" dump badging WaEnhancer-Business.apk | grep -E '^(package|application:|native-code)'
-          unzip -l WaEnhancer-Business.apk | grep 'META-INF/xposed/'
+          "$TOOLS/apksigner" verify --print-certs ${{ matrix.name }}.apk
+          "$TOOLS/aapt2" dump badging ${{ matrix.name }}.apk | grep -E '^(package|application:|native-code)'
+          unzip -l ${{ matrix.name }}.apk | grep 'META-INF/xposed/'
+          unzip -p ${{ matrix.name }}.apk META-INF/xposed/scope.list
       - uses: actions/upload-artifact@v4
         with:
-          name: WaEnhancer-Business
-          path: WaEnhancer-Business.apk
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}.apk
           if-no-files-found: error

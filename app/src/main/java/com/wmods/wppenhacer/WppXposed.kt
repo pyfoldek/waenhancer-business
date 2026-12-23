@@ -45,7 +45,8 @@ class WppXposed : YukiHookXposedModule {
         loadApp(hooker = AntiUpdater)
 
         loadApp(FeatureLoader.PACKAGE_WPP, FeatureLoader.PACKAGE_BUSINESS) {
-            if (packageName == FeatureLoader.PACKAGE_WPP && !App.isOriginalPackage) return@loadApp
+            // Each build serves its own WhatsApp, so that two installed modules never restyle one app twice.
+            if ((packageName == FeatureLoader.PACKAGE_WPP) != App.isOriginalPackage) return@loadApp
 
             withProcess(mainProcessName) {
                 disableSecureFlag(this)
