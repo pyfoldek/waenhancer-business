@@ -1,0 +1,85 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'tools/**']
+  workflow_dispatch:
+    inputs:
+      emulator:
+        description: Walk through the screens on an emulator too
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unpack the signing key
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/key.jks"
+      - name: Build
+        env:
+          ORG_GRADLE_PROJECT_androidStoreFile: ${{ runner.temp }}/key.jks
+          ORG_GRADLE_PROJECT_androidStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_androidKeyAlias: waenhancer
+          ORG_GRADLE_PROJECT_androidKeyPassword: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: ./gradlew assembleBusinessRelease --console=plain
+      - name: Check the APK
+        run: |
+          cp app/build/outputs/apk/business/release/*.apk WaEnhancer-Business.apk
+          TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$TOOLS/apksigner" verify --print-certs WaEnhancer-Business.apk
+          "$TOOLS/aapt2" dump badging WaEnhancer-Business.apk | grep -E '^(package|application:|native-code)'
+          unzip -l WaEnhancer-Business.apk | grep 'META-INF/xposed/'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WaEnhancer-Business
+          path: WaEnhancer-Business.apk
+          if-no-files-found: error
+
+  screens:
+    if: ${{ inputs.emulator }}
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: WaEnhancer-Business
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          script: bash tools/screens.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: screens
