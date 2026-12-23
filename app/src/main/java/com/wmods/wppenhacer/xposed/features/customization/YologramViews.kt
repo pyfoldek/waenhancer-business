@@ -263,6 +263,7 @@ class YologramViews(
                 half
             }
         }
+        background("whatsapp_toolbar_home") { view, stock -> if (isInside(view, chatId)) circle(view, stock) else stock }
         attach("menuitem_overflow") { if (isChatToolbarButton(it)) applyBackground(it, ::circle) }
         background("input_layout") { view, stock ->
             PlateDrawable(stock, { palette().surfaceHigh }, false) { bounds, out ->
