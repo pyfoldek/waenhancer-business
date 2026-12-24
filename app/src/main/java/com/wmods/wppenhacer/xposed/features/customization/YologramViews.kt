@@ -24,6 +24,7 @@ import com.wmods.wppenhacer.R
 import com.wmods.wppenhacer.views.PlateDrawable
 import com.wmods.wppenhacer.views.TabBarDrawable
 import com.wmods.wppenhacer.xposed.utils.Springs
+import com.wmods.wppenhacer.xposed.utils.YoloLook
 import com.wmods.wppenhacer.xposed.utils.YologramPalette
 import kotlin.math.min
 
@@ -39,6 +40,7 @@ class YologramViews(
     private val colors: Boolean,
     private val tabs: Boolean,
     private val homeBackground: Boolean,
+    private val look: YoloLook,
     private val resolveId: (String) -> Int,
     private val report: (Any) -> Unit
 ) {
@@ -50,6 +52,8 @@ class YologramViews(
     private val chatId = id("conversation_root_layout")
     private val toolbarId = id("toolbar")
     private val pinId = id("pin_indicator")
+    private val rowId = id("contact_row_container")
+    private val photoId = id("contact_selector")
     private val backId = id("whatsapp_toolbar_home")
     private val settingsIds = SETTINGS_ROWS.map(resolveId).filter { it > 0 }.toSet()
 
@@ -61,6 +65,10 @@ class YologramViews(
         dialogs()
         settings()
     }
+
+    private val cardRadius get() = 28f * look.corners
+    private val dialogRadius get() = 28f * look.corners
+    private val menuRadius get() = 20f * look.corners
 
     fun attached(view: View) {
         onAttach[view.id]?.invoke(view)
@@ -138,19 +146,28 @@ class YologramViews(
                 if (pin?.isShown == true) palette().secondaryContainer else palette().surfaceHigh
             }, true) { bounds, out ->
                 out.set(rowRect(view, bounds.width(), bounds.height()))
-                dp(view, CARD_RADIUS)
+                dp(view, cardRadius)
             }
         }
         attach("contact_row_container") { view ->
             applyBackground(view)
-            clip(view) { width, height, out -> out.setRoundRect(rowRect(view, width, height), dp(view, CARD_RADIUS)) }
+            clip(view) { width, height, out -> out.setRoundRect(rowRect(view, width, height), dp(view, cardRadius)) }
             addPadding(view, start = 8f, end = 6f)
+            enlarge(view)
             enter(view)
         }
         attach("conversations_row_contact_name") { view ->
             if (view !is TextView) return@attach
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, look.rows.title)
             view.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        if (look.rows != YoloLook.Rows.NORMAL) {
+            for (name in arrayOf("single_msg_tv", "msg_from_tv")) attach(name) { view ->
+                if (inRow(view)) (view as? TextView)?.setTextSize(TypedValue.COMPLEX_UNIT_SP, look.rows.message)
+            }
+            attach("conversations_row_date") { view ->
+                if (inRow(view)) (view as? TextView)?.setTextSize(TypedValue.COMPLEX_UNIT_SP, look.rows.date)
+            }
         }
         if (colors) {
             background("conversations_row_message_count") { view, stock ->
@@ -161,6 +178,34 @@ class YologramViews(
                 (view as? TextView)?.setTextColor(palette().onPrimary)
             }
         }
+    }
+
+    private fun inRow(view: View) = isInside(view, rowId)
+
+    /**
+     * Makes the row as big as in Yologram. The photo draws itself at a size of its own, so it is scaled, and the
+     * column around it gets the room for that.
+     */
+    private fun enlarge(row: View) {
+        val rows = look.rows
+        if (rows == YoloLook.Rows.NORMAL || row.getTag(R.id.yologram_enlarged) != null) return
+        row.setTag(R.id.yologram_enlarged, true)
+        val room = dp(row, rows.extra / 2).toInt()
+        row.setPaddingRelative(row.paddingStart, row.paddingTop + room, row.paddingEnd, row.paddingBottom + room)
+        row.layoutParams?.let { if (it.height > 0) it.height += 2 * room }
+
+        val photo = row.findViewById<View>(photoId) ?: return
+        photo.scaleX = rows.photo
+        photo.scaleY = rows.photo
+        val column = photo.parent as? ViewGroup ?: return
+        if (column === row) return
+        val side = dp(row, 52f * (rows.photo - 1f) / 2).toInt()
+        column.setPaddingRelative(
+            column.paddingStart + side, column.paddingTop, column.paddingEnd + side, column.paddingBottom
+        )
+        column.clipToPadding = false
+        column.clipChildren = false
+        column.layoutParams?.let { if (it.width > 0) it.width += 2 * side }
     }
 
     /** The first screenful of a list rises into place, one row after another. */
@@ -305,7 +350,7 @@ class YologramViews(
     private fun dialogs() {
         attach("design_bottom_sheet") { view ->
             clip(view) { width, height, out ->
-                val radius = dp(view, DIALOG_RADIUS)
+                val radius = dp(view, dialogRadius)
                 out.setRoundRect(0, 0, width, height + radius.toInt(), radius)
             }
         }
@@ -313,7 +358,7 @@ class YologramViews(
             val window = view.rootView
             (window.background as? InsetDrawable)?.drawable = GradientDrawable().apply {
                 setColor(palette().surfaceHigh)
-                cornerRadius = dp(view, DIALOG_RADIUS)
+                cornerRadius = dp(view, dialogRadius)
             }
             Springs.popIn(window, 0.88f)
         }
@@ -321,11 +366,11 @@ class YologramViews(
 
     fun menu(stock: Drawable, density: Float): Drawable = PlateDrawable(stock, { palette().surfaceHigh }, false) { bounds, out ->
         out.set(bounds)
-        MENU_RADIUS * density
+        menuRadius * density
     }
 
     fun card(view: View) = clip(view) { width, height, out ->
-        out.setRoundRect(rowRect(view, width, height), dp(view, CARD_RADIUS))
+        out.setRoundRect(rowRect(view, width, height), dp(view, cardRadius))
     }
 
     /** Yologram's settings have their icons on violet tiles. */
@@ -449,10 +494,7 @@ class YologramViews(
     private fun dp(view: View, value: Float) = value * view.resources.displayMetrics.density
 
     private companion object {
-        const val CARD_RADIUS = 26f
         const val BUBBLE_RADIUS = 24f
-        const val DIALOG_RADIUS = 28f
-        const val MENU_RADIUS = 20f
         const val TAB_ROOM = 92f
         const val LIST_ENTRANCE_MS = 450L
 

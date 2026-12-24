@@ -10,21 +10,28 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** The Material 3 roles of Yologram (MaterialYou.java), built from the same seed with the same OKLCH tones. */
-class YologramPalette private constructor(val night: Boolean) {
+class YologramPalette private constructor(
+    val night: Boolean,
+    seed: Int = SEED,
+    amoled: Boolean = false
+) {
 
     private val hue: Double
     private val chroma: Double
+    private val grey: Boolean
+    private val black = amoled && night
 
     init {
-        val (c, h) = toOklch(SEED)
-        chroma = c.coerceIn(0.12, 0.20)
+        val (c, h) = toOklch(seed)
+        grey = c < 0.02
+        chroma = if (grey) 0.0 else c.coerceIn(0.12, 0.20)
         hue = h
     }
 
     private fun accentTone(light: Int, dark: Int) = color(hue, chroma, pick(light, dark))
-    private fun softTone(light: Int, dark: Int) = color(hue, 0.05, pick(light, dark))
-    private fun neutralTone(light: Int, dark: Int) = color(hue, 0.022, pick(light, dark))
-    private fun variantTone(light: Int, dark: Int) = color(hue, 0.035, pick(light, dark))
+    private fun softTone(light: Int, dark: Int) = color(hue, if (grey) 0.0 else 0.05, pick(light, dark))
+    private fun neutralTone(light: Int, dark: Int) = color(hue, if (grey) 0.0 else 0.022, pick(light, dark))
+    private fun variantTone(light: Int, dark: Int) = color(hue, if (grey) 0.0 else 0.035, pick(light, dark))
     private fun pick(light: Int, dark: Int) = if (night) dark else light
 
     val primary = accentTone(40, 80)
@@ -33,10 +40,10 @@ class YologramPalette private constructor(val night: Boolean) {
     val onPrimaryContainer = accentTone(10, 90)
     val secondaryContainer = softTone(90, 30)
     val onSecondaryContainer = softTone(10, 90)
-    val surface = neutralTone(98, 6)
-    val surfaceContainer = neutralTone(94, 12)
-    val surfaceHigh = neutralTone(92, 17)
-    val surfaceHighest = neutralTone(90, 22)
+    val surface = if (black) OPAQUE else neutralTone(98, 6)
+    val surfaceContainer = neutralTone(94, if (black) 5 else 12)
+    val surfaceHigh = neutralTone(92, if (black) 12 else 17)
+    val surfaceHighest = neutralTone(90, if (black) 18 else 22)
     val onSurface = neutralTone(10, 90)
     val onSurfaceVariant = variantTone(30, 80)
     val outline = variantTone(50, 60)
@@ -84,10 +91,20 @@ class YologramPalette private constructor(val night: Boolean) {
         const val SEED = 0x6750A4
         private const val OPAQUE = 0xff shl 24
 
-        private val dark by lazy { YologramPalette(true) }
-        private val light by lazy { YologramPalette(false) }
+        @Volatile
+        private var current = YologramPalette(true) to YologramPalette(false)
 
-        fun of(night: Boolean) = if (night) dark else light
+        /** The colour everything is built from, and whether dark screens are pure black. */
+        fun configure(seed: Int, amoled: Boolean) {
+            current = make(true, seed, amoled) to make(false, seed, amoled)
+        }
+
+        fun make(night: Boolean, seed: Int, amoled: Boolean) = YologramPalette(night, seed, amoled)
+
+        /** A colour of this hue in degrees, strong enough to build a palette on. */
+        fun hued(hue: Int): Int = color(hue.toDouble(), 0.17, 55)
+
+        fun of(night: Boolean) = if (night) current.first else current.second
 
         private fun roles(vararg groups: Pair<Int, IntArray>): Map<Int, Int> = buildMap {
             for ((role, stock) in groups) for (rgb in stock) put(rgb or OPAQUE, role)

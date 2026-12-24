@@ -40,8 +40,8 @@ android {
         minSdk = 28
         //noinspection OldTargetApi
         targetSdk = 34
-        versionCode = 174
-        versionName = "1.7.1-yolo3 ($gitHash)"
+        versionCode = 175
+        versionName = "1.7.1-yolo4 ($gitHash)"
         multiDexEnabled = true
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -84,6 +84,8 @@ android {
             useLegacyPackaging = false
         }
     }
+
+    testOptions.unitTests.isIncludeAndroidResources = true
 
     externalNativeBuild {
         cmake {

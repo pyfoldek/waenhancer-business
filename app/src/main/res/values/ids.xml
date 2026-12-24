@@ -2,6 +2,8 @@
 <resources>
     <item name="wae_jump_first_button" type="id" />
     <item name="yologram_spring" type="id" />
+    <item name="yologram_enlarged" type="id" />
+    <item name="yolo_note" type="id" />
     <item name="yologram_padded" type="id" />
     <item name="yologram_list_shown" type="id" />
 </resources>

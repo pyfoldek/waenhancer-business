@@ -20,6 +20,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.wmods.wppenhacer.views.PlateDrawable
 import com.wmods.wppenhacer.views.TabBarDrawable
+import com.wmods.wppenhacer.xposed.core.FeatureLoader
+import com.wmods.wppenhacer.xposed.features.yolo.YoloPanel
+import com.wmods.wppenhacer.xposed.features.yolo.YoloSheet
+import com.wmods.wppenhacer.xposed.features.yolo.YoloTemplates
+import com.wmods.wppenhacer.xposed.features.yolo.YoloUi
+import com.wmods.wppenhacer.xposed.utils.YoloLook
 import com.wmods.wppenhacer.xposed.utils.YologramPalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -36,7 +42,7 @@ import java.time.Duration
 /** Styles a mock with the nesting and names of WhatsApp 2.26.38 and draws it into app/build/screens. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], manifest = Config.NONE, application = Application::class, qualifiers = "w360dp-h780dp-xhdpi")
+@Config(sdk = [34], application = Application::class, qualifiers = "ru-w360dp-h780dp-xhdpi")
 class YologramViewsTest {
 
     private val ids = HashMap<String, Int>()
@@ -66,6 +72,19 @@ class YologramViewsTest {
     }
 
     @Test
+    fun panel() {
+        FeatureLoader.mApp = activity.application
+        for (night in listOf(true, false)) {
+            val ui = YoloUi(activity, YologramPalette.of(night), 1f)
+            val panel = YoloPanel(activity)
+            val name = if (night) "dark" else "light"
+            draw(YoloSheet(activity) { ui }.build(ui, "Yolo") { with(panel) { home(ui) } }, "panel-$name")
+            draw(YoloSheet(activity) { ui }.build(ui, "Внешний вид") { with(panel) { appearance(ui) } }, "look-$name")
+        }
+        assertEquals("Аня, привет! 10:00", YoloTemplates.fill("{имя}, привет! {time}", "Аня", "10:00", ""))
+    }
+
+    @Test
     fun chatScreen() {
         for (night in listOf(true, false)) {
             val palette = YologramPalette.of(night)
@@ -75,13 +94,18 @@ class YologramViewsTest {
     }
 
     private fun show(root: View, palette: YologramPalette, name: String) {
-        val views = YologramViews({ palette }, true, true, true, ::id) { errors += it }
+        val views = YologramViews({ palette }, true, true, true, YoloLook(), ::id) { errors += it }
         activity.setContentView(root)
         fun visit(view: View) {
             views.attached(view)
             if (view is ViewGroup) for (i in 0 until view.childCount) visit(view.getChildAt(i))
         }
         visit(root)
+        draw(root, name)
+    }
+
+    private fun draw(root: View, name: String) {
+        activity.setContentView(root)
         repeat(3) {
             root.measure(exactly(720), exactly(1560))
             root.layout(0, 0, 720, 1560)
@@ -155,13 +179,16 @@ class YologramViewsTest {
     private fun chatRow(p: YologramPalette, index: Int) = row().apply {
         id = this@YologramViewsTest.id("contact_row_container")
         add(FrameLayout(activity), dp(72), -1) {
-            add(ImageView(activity), dp(52), dp(52)) { setImageDrawable(dot(Color.HSVToColor(floatArrayOf(index * 40f, .5f, .8f)), 52)) }
+            add(FrameLayout(activity), dp(72), dp(68)) {
+                id = this@YologramViewsTest.id("contact_selector")
+                addView(ImageView(activity).apply { setImageDrawable(dot(Color.HSVToColor(floatArrayOf(index * 40f, .5f, .8f)), 52)) }, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER))
+            }
             (getChildAt(0).layoutParams as FrameLayout.LayoutParams).gravity = Gravity.CENTER
         }
         add(LinearLayout(activity), 0, -2, 1f) {
             orientation = LinearLayout.VERTICAL
             add(text("Собеседник $index", 17f, p.onSurface), -2, -2) { id = this@YologramViewsTest.id("conversations_row_contact_name") }
-            add(text("Последнее сообщение", 14f, p.onSurfaceVariant), -2, -2)
+            add(text("Последнее сообщение", 14f, p.onSurfaceVariant), -2, -2) { id = this@YologramViewsTest.id("single_msg_tv") }
         }
         if (index == 1) add(View(activity), dp(12), dp(12)) { id = this@YologramViewsTest.id("pin_indicator") }
         if (index < 3) add(text("${index + 2}", 12f, p.surface), dp(24), dp(24)) {

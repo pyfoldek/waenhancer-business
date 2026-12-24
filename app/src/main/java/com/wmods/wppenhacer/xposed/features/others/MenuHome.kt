@@ -15,6 +15,7 @@ import com.wmods.wppenhacer.xposed.core.WppCore.getPrivBoolean
 import com.wmods.wppenhacer.xposed.core.WppCore.homeActivityClass
 import com.wmods.wppenhacer.xposed.core.WppCore.setPrivBoolean
 import com.wmods.wppenhacer.xposed.core.components.AlertDialogWpp
+import com.wmods.wppenhacer.xposed.features.yolo.YoloTools
 import com.wmods.wppenhacer.xposed.utils.DesignUtils
 import com.wmods.wppenhacer.xposed.utils.Utils
 import java.util.concurrent.CopyOnWriteArraySet
@@ -25,6 +26,12 @@ class MenuHome(classLoader: ClassLoader, preferences: SharedPreferences) :
     override fun doHook() {
         hookMenu()
         val action = xprefs.getBoolean("buttonaction", true)
+
+        // The Yolo panel holds all of these, so the header stays as empty as in Yologram.
+        if (YoloTools.isOn(xprefs)) {
+            addMenuItem { menu, activity -> YoloTools.addPanelButton(menu, activity) }
+            return
+        }
 
         // restart button
         addMenuItem { menu, activity ->

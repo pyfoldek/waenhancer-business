@@ -24,6 +24,7 @@ import com.wmods.wppenhacer.xposed.features.listeners.ConversationItemListener
 import com.wmods.wppenhacer.xposed.utils.DesignUtils
 import com.wmods.wppenhacer.xposed.utils.Springs
 import com.wmods.wppenhacer.xposed.utils.Utils
+import com.wmods.wppenhacer.xposed.utils.YoloLook
 import com.wmods.wppenhacer.xposed.utils.YologramPalette
 import java.util.concurrent.ConcurrentHashMap
 
@@ -42,6 +43,7 @@ class YologramStyle(loader: ClassLoader, preferences: SharedPreferences) : Featu
             tabs = !xprefs.getBoolean("floating_bottom_bar", false) &&
                     !xprefs.getBoolean("native_floating_navigation", false),
             homeBackground = !xprefs.getBoolean("wallpaper", false),
+            look = YoloLook.current,
             resolveId = { Utils.getID(it, "id") },
             report = ::log
         )

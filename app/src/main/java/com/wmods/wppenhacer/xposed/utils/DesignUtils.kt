@@ -229,6 +229,7 @@ object DesignUtils {
     @JvmStatic
     fun setPrefs(prefs: SharedPreferences) {
         mPrefs = prefs
+        YoloLook.apply()
         yologramColors = isYologramStyle(prefs) && !prefs.getBoolean("changecolor", false) &&
                 Utils.getProperties(prefs, "custom_css", "custom_filters").getProperty("change_colors") != "true"
     }

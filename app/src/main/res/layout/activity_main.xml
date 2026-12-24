@@ -38,7 +38,7 @@
         android:id="@+id/nav_shadow"
         android:layout_width="match_parent"
         android:layout_height="4dp"
-        android:background="@drawable/shadow_top"
+        android:background="@android:color/transparent"
         app:layout_constraintBottom_toTopOf="@id/nav_view" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
@@ -46,7 +46,9 @@
         style="@style/BottomNavStyle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/nav_background"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/yolo_nav_background"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"

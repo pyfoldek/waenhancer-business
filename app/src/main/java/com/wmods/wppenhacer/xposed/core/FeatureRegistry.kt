@@ -55,6 +55,7 @@ import com.wmods.wppenhacer.xposed.features.others.ChatFilters
 import com.wmods.wppenhacer.xposed.features.others.CopySelectionMessage
 import com.wmods.wppenhacer.xposed.features.others.CopyStatus
 import com.wmods.wppenhacer.xposed.features.others.DebugFeature
+import com.wmods.wppenhacer.xposed.features.yolo.YoloTools
 import com.wmods.wppenhacer.xposed.features.others.GoogleTranslate
 import com.wmods.wppenhacer.xposed.features.others.GroupAdmin
 import com.wmods.wppenhacer.xposed.features.others.JumpFirstMessage
@@ -93,6 +94,7 @@ internal object FeatureRegistry {
         SeenTick::class.java,
         BubbleColors::class.java,
         YologramStyle::class.java,
+        YoloTools::class.java,
         CallPrivacy::class.java,
         ActivityController::class.java,
         CustomThemeV2::class.java,
