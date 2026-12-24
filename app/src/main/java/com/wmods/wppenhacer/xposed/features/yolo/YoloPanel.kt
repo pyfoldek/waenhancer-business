@@ -37,7 +37,7 @@ class YoloPanel(private val activity: Activity) {
         addView(statusCard(ui))
         addView(ui.gap(8f))
         addView(ui.pair(
-            switchTile(ui, "ghostmode", R.drawable.ghost_enabled, R.string.yolo_ghost, R.string.yolo_status_ghost_sum),
+            switchTile(ui, "ghostmode", R.drawable.ghost_enabled, R.string.yolo_ghost, R.string.yolo_ghost_sum),
             ui.tile(R.drawable.eye_disabled, string(R.string.yolo_blur), string(R.string.yolo_blur_sum), YoloBlur.on) {
                 YoloBlur.toggle()
                 home()

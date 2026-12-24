@@ -629,7 +629,7 @@
     <string name="yolo_corners">Скругление</string>
     <string name="yolo_corners_less">Строгое</string>
     <string name="yolo_corners_normal">Круглое</string>
-    <string name="yolo_corners_more">Очень круглое</string>
+    <string name="yolo_corners_more">Мягкое</string>
     <string name="yolo_custom_colors">В модуле включены ваши цвета, поэтому цвет отсюда не действует</string>
     <string name="yolo_template_new">Новый шаблон</string>
     <string name="yolo_template_hint">Текст. {имя}, {время} и {дата} подставятся сами</string>
@@ -643,4 +643,5 @@
     <string name="yolo_note">Заметка</string>
     <string name="yolo_note_hint">Видите только вы</string>
     <string name="yolo_note_sum">Показывается вверху этого чата. Хранится на телефоне</string>
+    <string name="yolo_ghost_sum">Скрывает прочтение и набор</string>
 </resources>

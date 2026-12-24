@@ -707,7 +707,7 @@
     <string name="yolo_corners">Corners</string>
     <string name="yolo_corners_less">Strict</string>
     <string name="yolo_corners_normal">Round</string>
-    <string name="yolo_corners_more">Very round</string>
+    <string name="yolo_corners_more">Soft</string>
     <string name="yolo_custom_colors">Your own colours are on in the module, so the colour here does not apply</string>
     <string name="yolo_template_new">New template</string>
     <string name="yolo_template_hint">Text. {name}, {time} and {date} are filled in</string>
@@ -721,4 +721,5 @@
     <string name="yolo_note">Note</string>
     <string name="yolo_note_hint">Only you can see it</string>
     <string name="yolo_note_sum">Shown at the top of this chat. Stays on this phone</string>
+    <string name="yolo_ghost_sum">Hides read ticks and typing</string>
 </resources>
